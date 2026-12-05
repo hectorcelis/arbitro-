@@ -1,13 +1,13 @@
 
 <!DOCTYPE html>
+<!-- [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro) -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Acta Digital</title>
   <link rel="stylesheet" href="src/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script type="module" src="/src/alpine.js"></script>
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800">
 
@@ -38,6 +38,7 @@
            class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Nuevo partido</a>
         <a href="historial.html"
            class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Historial</a>
+        <a href="perfil.html" class="rounded-lg px-3 py-2 hover:bg-emerald-700">Perfil</a>
         <a href="index.html" id="btn-cerrar-sesion"
            class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white md:ml-4 md:border md:border-white/40">Cerrar sesión</a>
       </nav>
@@ -50,6 +51,7 @@
   <!-- [IA] fin -->
 
     <h1 class="text-3xl font-bold text-emerald-900">Panel del Árbitro</h1>
+    <p role="status" id="resumen-panel"></p><button type="button" id="reintentar-panel" hidden>Reintentar</button>
 
     <!-- [IA] inicio · ia/2026-11-08_vicenteflores1_estilos-html-e2.md -->
     <p class="mt-2 text-slate-600"
@@ -86,3 +88,4 @@
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
+<!-- [IA] fin -->

@@ -1,3 +1,8 @@
+/* [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md */
+@import "tailwindcss";
+@source "../*.html";
+@source "./*.js";
+/* [IA] fin */
 /* [IA] inicio · ia/2026-11-08_vicenteflores1_estilos-html-e2.md */
 /* Estilos propios mínimos. El resto del diseño se hace con Tailwind en el HTML. */
 

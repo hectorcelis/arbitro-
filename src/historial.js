@@ -1,25 +1,6 @@
+// [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro)
+import { protegerPagina } from './sesion.js';
 import { obtenerPartidos, eliminarPartido, actualizarPartido } from './api.js';
-
-// [IA] inicio ia/2026-10-28_hectorcelis_integracion-y-rutas.md
-function protegerHistorial() {
-    const usuarioActivo = localStorage.getItem('usuarioLogueado');
-    if (!usuarioActivo) {
-        alert('Acceso denegado: Debes iniciar sesión para ver el historial.');
-        // Usamos replace() para que no puedan volver con el botón "Atrás"
-        window.location.replace('login.html');
-    }
-}
-
-// 1. Ejecutar inmediatamente al cargar el script
-protegerHistorial();
-
-// 2. Ejecutar si el usuario usa el botón "Atrás" y carga desde la caché (Bfcache)
-window.addEventListener('pageshow', (event) => {
-    if (event.persisted) {
-        protegerHistorial();
-    }
-});
-// [IA] fin
 
 // ---------- Utilidades ----------
 // [IA] inicio · ia/2026-11-11_vicenteflores1_capa-de-datos.md
@@ -104,7 +85,8 @@ function crearTarjeta(partido) {
                 ${escapar(partido.incidencias)}
             </p>
 
-            <footer class="mt-5 flex gap-3 border-t border-slate-100 pt-4">
+            <footer class="mt-5 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+                <a class="underline" href="detalle.html?id=${encodeURIComponent(partido.id)}">Ver detalle</a>
                 <button type="button" data-accion="editar" data-id="${id}"
                         class="rounded-lg border border-emerald-700 px-3 py-1.5 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">Editar</button>
                 <button type="button" data-accion="eliminar" data-id="${id}"
@@ -239,17 +221,20 @@ function abrirEliminar(id) {
 
 async function confirmarEliminar() {
     const boton = document.querySelector('#confirmar-eliminar');
+    document.querySelector('#cancelar-eliminar').disabled = true;
     boton.disabled = true;
     boton.textContent = 'Eliminando...';
 
-    const respuesta = await eliminarPartido(idPendiente);
+    const id = idPendiente;
+    const respuesta = await eliminarPartido(id);
 
     boton.disabled = false;
     boton.textContent = 'Eliminar';
+    document.querySelector('#cancelar-eliminar').disabled = false;
     modalEliminar.close();
 
     if (respuesta.ok) {
-        partidos = partidos.filter((p) => String(p.id) !== String(idPendiente));
+        partidos = partidos.filter((p) => String(p.id) !== String(id));
         pintarLista();
         mostrarToast('Acta eliminada correctamente');
     } else {
@@ -318,8 +303,10 @@ async function guardarEdicion(e) {
     const boton = document.querySelector('#guardar-editar');
     boton.disabled = true;
     boton.textContent = 'Guardando...';
+    document.querySelector('#cancelar-editar').disabled = true;
 
-    const respuesta = await actualizarPartido(idPendiente, {
+    const id = idPendiente;
+    const respuesta = await actualizarPartido(id, {
         goles: {
             local: Number(document.querySelector('#editar-goles-local').value),
             visitante: Number(document.querySelector('#editar-goles-visitante').value)
@@ -329,10 +316,11 @@ async function guardarEdicion(e) {
 
     boton.disabled = false;
     boton.textContent = 'Guardar cambios';
+    document.querySelector('#cancelar-editar').disabled = false;
     modalEditar.close();
 
     if (respuesta.ok) {
-        partidos = partidos.map((p) => (String(p.id) === String(idPendiente) ? respuesta.data : p));
+        partidos = partidos.map((p) => (String(p.id) === String(id) ? respuesta.data : p));
         pintarLista();
         mostrarToast('Acta actualizada correctamente');
     } else {
@@ -343,15 +331,11 @@ async function guardarEdicion(e) {
 
 // ---------- Inicio ----------
 document.addEventListener('DOMContentLoaded', () => {
-    const btnCerrarSesion = document.querySelector('#btn-cerrar-sesion');
-    if (btnCerrarSesion) {
-        btnCerrarSesion.addEventListener('click', (e) => {
-            e.preventDefault();
-            localStorage.removeItem('usuarioLogueado');
-            window.location.replace('index.html');
-        });
+    if (!protegerPagina()) return;
+    if (new URLSearchParams(location.search).has('guardado')) {
+        mostrarToast('Acta guardada correctamente.');
+        history.replaceState(null, '', 'historial.html');
     }
-
     contenedor = document.querySelector('#contenedor-historial');
     if (!contenedor) return;
 
@@ -382,10 +366,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#form-editar').addEventListener('submit', guardarEdicion);
 
     [modalEliminar, modalEditar].forEach((modal) => {
+        modal.addEventListener('cancel', e => { if (modal.querySelector('button:disabled')) e.preventDefault(); });
         modal.addEventListener('click', (e) => {
-            if (e.target === modal) modal.close();
+            if (e.target === modal && !modal.querySelector('button:disabled')) modal.close();
         });
     });
 
     cargarHistorial();
 });
+// [IA] fin

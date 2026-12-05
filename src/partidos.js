@@ -1,92 +1,61 @@
+// [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro)
 import { guardarPartido } from './api.js';
+import { protegerPagina, usuarioActual, limpiarSeleccion } from './sesion.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const usuarioActivo = localStorage.getItem('usuarioLogueado');
+const local = sessionStorage.getItem('Equipo Local');
+const visitante = sessionStorage.getItem('Equipo Visitante');
+if (protegerPagina()) {
+    if (local && visitante && local !== visitante) configurarActa();
+    else location.replace('partido.html');
+}
 
-    if (!usuarioActivo) {
-        alert('Acceso denegado: Debes registrarte e iniciar sesión para iniciar un partido.');
-        window.location.href = 'login.html';
-        return;
-    }
-
-    const btnTerminar = document.querySelector('#btn-terminar');
-
-    if (btnTerminar) {
-        btnTerminar.addEventListener('click', async (e) => {
-            e.preventDefault();
-
-            const goles1 = document.querySelector('#goles-eq1');
-            const goles2 = document.querySelector('#goles-eq2');
-            const amarillas1 = document.querySelector('#amarillas-eq1');
-            const amarillas2 = document.querySelector('#amarillas-eq2');
-            const rojas1 = document.querySelector('#rojas-eq1');
-            const rojas2 = document.querySelector('#rojas-eq2');
-            const entra1 = document.querySelector('#entra-eq1');
-            const sale1 = document.querySelector('#sale-eq1');
-            const entra2 = document.querySelector('#entra-eq2');
-            const sale2 = document.querySelector('#sale-eq2');
-            const incidencias = document.querySelector('#incidencias');
-
-            const campos = [
-                goles1, goles2,
-                amarillas1, amarillas2,
-                rojas1, rojas2,
-                entra1, sale1,
-                entra2, sale2,
-                incidencias
-            ];
-
-            const campoVacio = campos.find(campo => !campo || campo.value.trim() === '');
-
-            if (campoVacio) {
-                alert('⚠️ ¡Atención! Es obligatorio rellenar TODOS los campos del acta antes de guardar.');
-                campoVacio.focus();
+function configurarActa() {
+    const form = document.querySelector('#formulario-partido');
+    const modal = document.querySelector('#modal-confirmar');
+    const confirmar = document.querySelector('#btn-guardar-final');
+    const estado = document.querySelector('#resumen-acta');
+    const valor = id => document.getElementById(id).value.trim();
+    const par = prefijo => ({ local: Number(valor(prefijo + '-eq1')), visitante: Number(valor(prefijo + '-eq2')) });
+    let acta;
+    document.querySelector('main h1').textContent = local + ' vs ' + visitante;
+    form.addEventListener('submit', evento => {
+        evento.preventDefault();
+        for (const lado of ['eq1', 'eq2']) {
+            const entra = valor('entra-' + lado);
+            const sale = valor('sale-' + lado);
+            if (Boolean(entra) !== Boolean(sale)) {
+                const campo = document.getElementById((entra ? 'sale-' : 'entra-') + lado);
+                campo.setCustomValidity('Completa ambos nombres del cambio o deja ambos vacíos.');
+                campo.reportValidity();
+                campo.setCustomValidity('');
                 return;
             }
-
-            const mensaje = `¿Guardar acta?\n\nEquipo 1: ${goles1.value.trim()}\nEquipo 2: ${goles2.value.trim()}\nIncidencias: ${incidencias.value.trim()}`;
-
-            if (confirm(mensaje)) {
-                const equipoLocal = localStorage.getItem('Equipo Local') || 'Equipo Local';
-                const equipoVisitante = localStorage.getItem('Equipo Visitante') || 'Equipo Visitante';
-
-                const datosPartido = {
-                    equipoLocal,
-                    equipoVisitante,
-                    goles: {
-                        local: Number(goles1.value.trim()),
-                        visitante: Number(goles2.value.trim())
-                    },
-                    tarjetasAmarillas: {
-                        local: Number(amarillas1.value.trim()),
-                        visitante: Number(amarillas2.value.trim())
-                    },
-                    tarjetasRojas: {
-                        local: Number(rojas1.value.trim()),
-                        visitante: Number(rojas2.value.trim())
-                    },
-                    cambios: {
-                        local: {
-                            entra: entra1.value.trim(),
-                            sale: sale1.value.trim()
-                        },
-                        visitante: {
-                            entra: entra2.value.trim(),
-                            sale: sale2.value.trim()
-                        }
-                    },
-                    incidencias: incidencias.value.trim()
-                };
-
-                const respuesta = await guardarPartido(datosPartido);
-
-                if (respuesta.ok) {
-                    alert('¡Acta de partido guardada con éxito!');
-                    window.location.href = 'dashboard.html';
-                } else {
-                    alert(respuesta.error);
-                }
-            }
-        });
-    }
-});
+        }
+        acta = {
+            equipoLocal: local, equipoVisitante: visitante, idArbitro: usuarioActual().id,
+            goles: par('goles'), tarjetasAmarillas: par('amarillas'), tarjetasRojas: par('rojas'),
+            cambios: { local: { entra: valor('entra-eq1'), sale: valor('sale-eq1') },
+                visitante: { entra: valor('entra-eq2'), sale: valor('sale-eq2') } },
+            incidencias: valor('incidencias') || 'Sin incidencias'
+        };
+        estado.textContent = local + ' ' + acta.goles.local + ' – ' + acta.goles.visitante + ' ' + visitante;
+        modal.showModal();
+    });
+    const cancelar = document.querySelector('#btn-cancelar');
+    cancelar.onclick = () => modal.close();
+    modal.addEventListener('cancel', evento => { if (confirmar.disabled) evento.preventDefault(); });
+    confirmar.onclick = async () => {
+        if (confirmar.disabled) return;
+        confirmar.disabled = cancelar.disabled = true;
+        estado.textContent = 'Guardando…';
+        const res = await guardarPartido(acta);
+        if (!res.ok) {
+            estado.textContent = res.error + '. Puedes volver a intentar.';
+            confirmar.disabled = cancelar.disabled = false;
+            return;
+        }
+        limpiarSeleccion();
+        location.replace('historial.html?guardado=1');
+    };
+}
+// [IA] fin

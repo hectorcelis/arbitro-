@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<!-- [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro) -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle del partido - Acta Digital</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script type="module" src="/src/alpine.js"></script>
+</head>
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800">
+
+  <!-- [IA] inicio · ia/2026-11-08_vicenteflores1_estilos-html-e2.md -->
+  <header class="sticky top-0 z-10 bg-emerald-800 text-white shadow"
+          x-data="{ abierto: false }"
+          @keydown.escape.window="abierto = false">
+  <!-- [IA] fin -->
+
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between px-4 py-3">
+      <a href="dashboard.html" class="text-lg font-bold">⚽ Acta Digital</a>
+
+      <!-- [IA] inicio · ia/2026-11-08_vicenteflores1_estilos-html-e2.md -->
+      <!-- Botón hamburguesa: solo se ve en celular -->
+      <button type="button" aria-label="Abrir menú" aria-controls="menu-principal"
+              class="rounded p-2 text-2xl transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white md:hidden"
+              @click="abierto = !abierto" :aria-expanded="abierto">☰</button>
+
+      <!-- Un solo menú: en celular se abre y se cierra, en escritorio siempre se ve -->
+      <nav id="menu-principal" aria-label="Principal" x-cloak
+           :class="abierto ? '' : 'max-md:hidden'"
+           class="flex w-full flex-col gap-1 pt-3 md:w-auto md:flex-row md:items-center md:gap-2 md:pt-0">
+      <!-- [IA] fin -->
+
+        <a href="dashboard.html"
+           class="rounded-lg hover:bg-emerald-700 px-3 py-2 font-semibold">Dashboard</a>
+        <a href="partido.html"
+           class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Nuevo partido</a>
+        <a href="historial.html"
+           class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Historial</a>
+        <a href="perfil.html" class="rounded-lg px-3 py-2 hover:bg-emerald-700">Perfil</a>
+        <a href="index.html" id="btn-cerrar-sesion"
+           class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white md:ml-4 md:border md:border-white/40">Cerrar sesión</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [IA] inicio · ia/2026-11-08_vicenteflores1_estilos-html-e2.md -->
+  <main class="mx-auto w-full max-w-3xl flex-1 p-5">
+    <h1 class="text-3xl font-bold text-emerald-900">Detalle del partido</h1>
+    <p role="status" id="estado"></p>
+    <dl id="ficha" class="mt-5 grid gap-3 rounded-xl bg-white p-5 shadow"></dl>
+    <button id="reintentar" hidden>Reintentar</button>
+    <a class="mt-5 inline-block underline" href="historial.html">Ir al historial</a>
+  </main>
+
+  <footer class="py-6 text-center text-sm text-slate-500">
+    <p>Sistema de Acta Digital para Árbitros de Fútbol</p>
+  </footer>
+
+  <script type="module" src="src/ficha.js"></script>
+</body>
+</html>
+<!-- [IA] fin -->

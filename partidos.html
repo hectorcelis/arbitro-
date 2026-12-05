@@ -1,12 +1,12 @@
 <!DOCTYPE html>
+<!-- [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro) -->
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acta de Partido</title>
   <link rel="stylesheet" href="/src/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script type="module" src="/src/alpine.js"></script>
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-800">
 
@@ -16,8 +16,9 @@
       <button type="button" aria-label="Abrir menú" aria-controls="menu-principal" class="rounded p-2 text-2xl transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white md:hidden" @click="abierto = !abierto" :aria-expanded="abierto">☰</button>
       <nav id="menu-principal" aria-label="Principal" x-cloak :class="abierto ? '' : 'max-md:hidden'" class="flex w-full flex-col gap-1 pt-3 md:w-auto md:flex-row md:items-center md:gap-2 md:pt-0">
         <a href="dashboard.html" class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Dashboard</a>
-        <a href="partido.html" class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Nuevo partido</a>
+        <a aria-current="step" href="partido.html" class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Nuevo partido</a>
         <a href="historial.html" class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white">Historial</a>
+        <a href="perfil.html" class="rounded-lg px-3 py-2 hover:bg-emerald-700">Perfil</a>
         <a href="index.html" id="btn-cerrar-sesion" class="rounded-lg px-3 py-2 transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-white md:ml-4 md:border md:border-white/40">Cerrar sesión</a>
       </nav>
     </div>
@@ -35,11 +36,11 @@
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
             <label for="goles-eq1" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 1 (Local)</label>
-            <input type="number" id="goles-eq1" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="goles-eq1" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
           <div>
             <label for="goles-eq2" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 2 (Visitante)</label>
-            <input type="number" id="goles-eq2" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="goles-eq2" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
         </div>
       </fieldset>
@@ -50,11 +51,11 @@
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
             <label for="amarillas-eq1" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 1 (Local)</label>
-            <input type="number" id="amarillas-eq1" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="amarillas-eq1" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
           <div>
             <label for="amarillas-eq2" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 2 (Visitante)</label>
-            <input type="number" id="amarillas-eq2" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="amarillas-eq2" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
         </div>
       </fieldset>
@@ -65,11 +66,11 @@
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
             <label for="rojas-eq1" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 1 (Local)</label>
-            <input type="number" id="rojas-eq1" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="rojas-eq1" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
           <div>
             <label for="rojas-eq2" class="mb-1 block text-sm font-semibold text-slate-700">Equipo 2 (Visitante)</label>
-            <input type="number" id="rojas-eq2" min="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <input type="number" id="rojas-eq2" min="0" required step="1" value="0" placeholder="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
           </div>
         </div>
       </fieldset>
@@ -143,3 +144,4 @@
   <script type="module" src="/src/partidos.js"></script>
 </body>
 </html>
+<!-- [IA] fin -->
