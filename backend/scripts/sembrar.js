@@ -21,9 +21,15 @@ console.log('Equipos:', equipos.length);
 console.log('Partidos:', partidos.length);
 
 try {
+  const claveAdmin = process.env.ADMIN_PRUEBA_CLAVE;
+
+  if (!claveAdmin) {
+    throw new Error('Falta ADMIN_PRUEBA_CLAVE en backend/.env');
+  }
+
   await db.sync();
 
-  // 1. Guardar los usuarios.
+  // 1. Guardar los árbitros del JSON.
   for (const usuario of usuarios) {
     const hash = await bcrypt.hash(usuario.contrasena, 10);
 
@@ -43,7 +49,7 @@ try {
     );
   }
 
-  // 2. Guardar los equipos y relacionar cada nombre con su ID.
+  // 2. Guardar los equipos con sus IDs originales.
   const equipoIdPorNombre = new Map();
 
   for (const equipo of equipos) {
@@ -89,6 +95,25 @@ try {
   }
 
   console.log('Partidos guardados en SQLite:', await Partido.count());
+
+  // 4. Crear el administrador con la clave de backend/.env.
+  const [admin, adminCreado] = await Usuario.findOrCreate({
+    where: { correo: 'admin@actas.test' },
+    defaults: {
+      nombre: 'Administrador de prueba',
+      hash: await bcrypt.hash(claveAdmin, 10),
+      rol: 'admin',
+    },
+  });
+
+  if (admin.rol !== 'admin') {
+    throw new Error('El correo admin@actas.test ya está registrado con otro rol');
+  }
+
+  console.log(
+    adminCreado ? 'Administrador creado:' : 'Administrador ya registrado:',
+    admin.correo
+  );
 } finally {
   await db.close();
 }
