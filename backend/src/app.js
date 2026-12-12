@@ -1,0 +1,31 @@
+// [IA] inicio · ia/2026-12-07_hectorcelis_configuracion-express.md
+import express from 'express';
+import cors from 'cors';
+import { origen } from './config.js';
+import { rutasAuth } from './rutas/auth.js';
+
+export const app = express();
+
+app.use(cors({ origin: origen }));
+app.use(express.json());
+app.use('/api/auth', rutasAuth);
+
+app.get('/api/salud', (req, res) => {
+    res.status(200).json({ data: { mensaje: 'Servidor funcionando correctamente' } });
+});
+
+app.use((req, res) => {
+    res.status(404).json({ error: 'Ruta no encontrada' });
+});
+
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'JSON inválido' });
+    }
+
+    console.error(err.name);
+    res.status(500).json({ error: 'Error interno del servidor' });
+});
+// [IA] fin
