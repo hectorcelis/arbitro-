@@ -5,3 +5,4 @@
 | 2026-12-07 | @hectorcelis | ChatGPT | Configuración y corrección de Express | [Ver](2026-12-07_hectorcelis_configuracion-express.md) |
 | 2026-12-11 | @hectorcelis | ChatGPT | Corrección del modelo Equipo | [Ver](2026-12-11_hectorcelis_modelo-equipo.md) |
 | 2026-12-11 | @hectorcelis | ChatGPT | Corrección de los campos del modelo Partido | [Ver](2026-12-11_hectorcelis_modelo-partido.md) |
+| 2026-12-11 | @hectorcelis | ChatGPT | Inicio de sesión con JWT | [Ver](2026-12-11_hectorcelis_login.md) |
