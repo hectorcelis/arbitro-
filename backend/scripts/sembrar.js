@@ -2,8 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import bcrypt from 'bcryptjs';
 import { db } from '../src/db.js';
-import { Usuario } from '../src/modelos/index.js';
-
+import { Usuario, Equipo, Partido } from '../src/modelos/index.js';
 
 const carpetaMocks = resolve(import.meta.dirname, '..', '..', 'public', 'mocks');
 
@@ -20,9 +19,11 @@ const partidos = await leerJSON('partidos');
 console.log('Usuarios:', usuarios.length);
 console.log('Equipos:', equipos.length);
 console.log('Partidos:', partidos.length);
+
 try {
   await db.sync();
 
+  // 1. Guardar los usuarios.
   for (const usuario of usuarios) {
     const hash = await bcrypt.hash(usuario.contrasena, 10);
 
@@ -36,8 +37,58 @@ try {
       },
     });
 
-    console.log(creado ? 'Árbitro creado:' : 'Árbitro ya registrado:', arbitro.nombre);
+    console.log(
+      creado ? 'Árbitro creado:' : 'Árbitro ya registrado:',
+      arbitro.nombre
+    );
   }
+
+  // 2. Guardar los equipos y relacionar cada nombre con su ID.
+  const equipoIdPorNombre = new Map();
+
+  for (const equipo of equipos) {
+    const [equipoGuardado] = await Equipo.findOrCreate({
+      where: { id: equipo.id },
+      defaults: { nombre: equipo.nombre },
+    });
+
+    equipoIdPorNombre.set(equipoGuardado.nombre, equipoGuardado.id);
+  }
+
+  console.log('Equipos guardados en SQLite:', await Equipo.count());
+
+  // 3. Guardar los partidos con sus equipos y su árbitro.
+  for (const partido of partidos) {
+    const idEquipoLocal = equipoIdPorNombre.get(partido.equipoLocal);
+    const idEquipoVisitante = equipoIdPorNombre.get(partido.equipoVisitante);
+
+    if (idEquipoLocal === undefined || idEquipoVisitante === undefined) {
+      throw new Error(
+        `Revisa los equipos del partido ${partido.id}: ` +
+        `${partido.equipoLocal} vs. ${partido.equipoVisitante}`
+      );
+    }
+
+    await Partido.findOrCreate({
+      where: { id: partido.id },
+      defaults: {
+        fecha: partido.fecha,
+        idEquipoLocal,
+        idEquipoVisitante,
+        idArbitro: partido.idArbitro,
+        golesLocal: partido.goles.local,
+        golesVisitante: partido.goles.visitante,
+        amarillasLocal: partido.tarjetasAmarillas.local,
+        amarillasVisitante: partido.tarjetasAmarillas.visitante,
+        rojasLocal: partido.tarjetasRojas.local,
+        rojasVisitante: partido.tarjetasRojas.visitante,
+        cambios: partido.cambios,
+        incidencias: partido.incidencias,
+      },
+    });
+  }
+
+  console.log('Partidos guardados en SQLite:', await Partido.count());
 } finally {
   await db.close();
 }
