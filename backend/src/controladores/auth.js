@@ -50,11 +50,22 @@ const existente = await Usuario.findOne({ where: { correo } });
     hash,
     rol: 'arbitro',
   });
-  // [IA] inicio · ia/2026-12-17_vicenteflores1_generacion-jwt.md
+  // [IA] inicio · ia/2026-12-17_vicenteflores1_generacion-jwt-complemento.md
 const token = jwt.sign(
   { id: usuario.id, rol: usuario.rol },
   secreto,
   { expiresIn: expiracion }
 );
 // [IA] fin
+return res.status(201).json({
+    data: {
+      token,
+      usuario: {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        correo: usuario.correo,
+        rol: usuario.rol,
+      },
+    },
+  });
 }

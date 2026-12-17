@@ -8,3 +8,4 @@
 | 2026-12-11 | @hectorcelis | ChatGPT | Inicio de sesión con JWT | [Ver](2026-12-11_hectorcelis_login.md) |
 | 2026-12-16 | @VicenteFlores1 | ChatGPT | Validación del registro de usuarios | [Ver](2026-12-16_vicenteflores1_validacion-registro.md) |
 | 2026-12-17 | @VicenteFlores1 | ChatGPT | Corrección de la generación del token JWT | [Ver](2026-12-17_vicenteflores1_generacion-jwt.md) |
+| 2026-12-17 | @VicenteFlores1 | ChatGPT | Complemento del registro de generación JWT | [Ver](2026-12-17_vicenteflores1_generacion-jwt-complemento.md) |

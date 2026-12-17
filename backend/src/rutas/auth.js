@@ -1,4 +1,4 @@
-import { cerrarSesion } from '../controladores/auth.js';
+import { cerrarSesion, registrar } from '../controladores/auth.js';
 // [IA] inicio · ia/2026-12-11_hectorcelis_login.md
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
@@ -83,3 +83,4 @@ rutasAuth.get('/yo', autenticar, (req, res) => {
 });
 
 rutasAuth.post('/logout', cerrarSesion);
+rutasAuth.post('/registro', registrar);
