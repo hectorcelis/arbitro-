@@ -1,4 +1,5 @@
 import { cerrarSesion, registrar } from '../controladores/auth.js';
+import { autenticar } from '../middlewares/autenticar.js';
 // [IA] inicio · ia/2026-12-11_hectorcelis_login.md
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
@@ -47,34 +48,6 @@ rutasAuth.post('/login', async (req, res) => {
 });
 // [IA] fin
 
-async function autenticar(req, res, next) {
-  const [tipo, token, extra] = (req.headers.authorization ?? '').split(' ');
-
-  if (tipo !== 'Bearer' || !token || extra !== undefined) {
-    return res.status(401).json({ error: 'Token no proporcionado o con formato inválido' });
-  }
-
-  let datos;
-
-  try {
-    datos = jwt.verify(token, secreto);
-  } catch {
-    return res.status(401).json({ error: 'Token inválido o vencido' });
-  }
-
-  try {
-    const usuario = await Usuario.findByPk(datos.id);
-
-    if (!usuario) {
-      return res.status(401).json({ error: 'Usuario no encontrado' });
-    }
-
-    req.usuario = usuario;
-    next();
-  } catch (error) {
-    next(error);
-  }
-}
 
 rutasAuth.get('/yo', autenticar, (req, res) => {
   const { id, nombre, correo, rol } = req.usuario;
