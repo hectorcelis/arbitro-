@@ -6,3 +6,4 @@
 | 2026-12-11 | @hectorcelis | ChatGPT | Corrección del modelo Equipo | [Ver](2026-12-11_hectorcelis_modelo-equipo.md) |
 | 2026-12-11 | @hectorcelis | ChatGPT | Corrección de los campos del modelo Partido | [Ver](2026-12-11_hectorcelis_modelo-partido.md) |
 | 2026-12-11 | @hectorcelis | ChatGPT | Inicio de sesión con JWT | [Ver](2026-12-11_hectorcelis_login.md) |
+| 2026-12-16 | @VicenteFlores1 | ChatGPT | Validación del registro de usuarios | [Ver](2026-12-16_vicenteflores1_validacion-registro.md) |
