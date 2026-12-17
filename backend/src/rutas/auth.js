@@ -1,10 +1,10 @@
+import { cerrarSesion } from '../controladores/auth.js';
 // [IA] inicio · ia/2026-12-11_hectorcelis_login.md
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { Usuario } from '../modelos/index.js';
 import { secreto, expiracion } from '../config.js';
-
 export const rutasAuth = Router();
 
 rutasAuth.post('/login', async (req, res) => {
@@ -81,3 +81,5 @@ rutasAuth.get('/yo', autenticar, (req, res) => {
 
   res.status(200).json({ data: { id, nombre, correo, rol } });
 });
+
+rutasAuth.post('/logout', cerrarSesion);
