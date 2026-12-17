@@ -33,4 +33,28 @@ if (Object.keys(errores).length > 0) {
   });
 }
 // [IA] fin
+const existente = await Usuario.findOne({ where: { correo } });
+
+  if (existente) {
+    return res.status(409).json({
+      error: 'El correo ya está registrado.',
+      errores: {
+        correo: 'Utiliza otro correo electrónico.',
+      },
+    });
+  }
+  const hash = await bcrypt.hash(contrasena, 10);
+  const usuario = await Usuario.create({
+    nombre,
+    correo,
+    hash,
+    rol: 'arbitro',
+  });
+  // [IA] inicio · ia/2026-12-17_vicenteflores1_generacion-jwt.md
+const token = jwt.sign(
+  { id: usuario.id, rol: usuario.rol },
+  secreto,
+  { expiresIn: expiracion }
+);
+// [IA] fin
 }
