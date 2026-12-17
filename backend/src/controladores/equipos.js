@@ -31,3 +31,40 @@ export async function obtenerEquipo(req, res, next) {
     next(error);
   }
 }
+// [IA] inicio · ia/2026-12-17_vicenteflores1_crear-equipo.md
+export async function crearEquipo(req, res, next) {
+  try {
+    const datos = req.body ?? {};
+    const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
+
+    if (!nombre) {
+      return res.status(422).json({
+        error: 'El nombre del equipo es obligatorio'
+      });
+    }
+
+    const existente = await Equipo.findOne({
+      where: { nombre }
+    });
+
+    if (existente) {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre'
+      });
+    }
+
+    const equipo = await Equipo.create({ nombre });
+
+    return res.status(201).json({ data: equipo });
+
+  } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre'
+      });
+    }
+
+    next(error);
+  }
+}
+// [IA] fin

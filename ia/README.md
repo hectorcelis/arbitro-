@@ -11,3 +11,4 @@
 | 2026-12-17 | @VicenteFlores1 | ChatGPT | Complemento del registro de generación JWT | [Ver](2026-12-17_vicenteflores1_generacion-jwt-complemento.md) |
 | 2026-12-17 | @hectorcelis | ChatGPT | Validación del acta y creación de partidos | [Ver](2026-12-17_hectorcelis_validacion-acta.md) |
 | 2026-12-17 | @VicenteFlores1 | ChatGPT | Corrección de permisos del autor y administrador de un partido | [Ver](2026-12-17_vicenteflores1_permisos-partido.md) |
+| 2026-12-17 | @VicenteFlores1 | ChatGPT | Validación y creación de equipos | [Ver](2026-12-17_vicenteflores1_crear-equipo.md) |
