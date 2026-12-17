@@ -11,3 +11,23 @@ export async function listarEquipos(req, res, next) {
     next(error);
   }
 }
+export async function obtenerEquipo(req, res, next) {
+  try {
+    const rawId = req.params.id;
+    const id = Number(rawId);
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
+    }
+
+    const equipo = await Equipo.findByPk(id);
+
+    if (!equipo) {
+      return res.status(404).json({ error: 'Equipo no encontrado' });
+    }
+
+    return res.status(200).json({ data: equipo });
+  } catch (error) {
+    next(error);
+  }
+}
