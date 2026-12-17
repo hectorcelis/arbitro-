@@ -8,3 +8,4 @@ export const rutasEquipos = Router();
 rutasEquipos.get('/', equipos.listarEquipos);
 rutasEquipos.get('/:id', equipos.obtenerEquipo);
 rutasEquipos.post('/', autenticar, soloAdmin, equipos.crearEquipo);
+rutasEquipos.patch('/:id', autenticar, soloAdmin, equipos.actualizarEquipo);

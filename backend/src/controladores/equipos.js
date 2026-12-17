@@ -68,3 +68,61 @@ export async function crearEquipo(req, res, next) {
   }
 }
 // [IA] fin
+export async function actualizarEquipo(req, res, next) {
+  try {
+    const rawId = req.params.id;
+    const id = Number(rawId);
+    const datos = req.body ?? {};
+    const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
+    }
+
+    const equipo = await Equipo.findByPk(id);
+
+    if (!equipo) {
+      return res.status(404).json({ error: 'Equipo no encontrado' });
+    }
+
+    const errores = Object.create(null);
+    const camposPermitidos = ['nombre'];
+
+    for (const campo of Object.keys(datos)) {
+      if (!camposPermitidos.includes(campo)) {
+        errores[campo] = 'Campo no permitido';
+      }
+    }
+
+    if (!nombre) {
+      errores.nombre = 'El nombre del equipo es obligatorio';
+    }
+
+    if (Object.keys(errores).length > 0) {
+      return res.status(422).json({
+        error: 'Revisa los datos del equipo.',
+        errores,
+      });
+    }
+
+    const existente = await Equipo.findOne({ where: { nombre } });
+
+    if (existente && existente.id !== id) {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre',
+      });
+    }
+
+    await equipo.update({ nombre });
+
+    return res.status(200).json({ data: equipo });
+  } catch (error) {
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre',
+      });
+    }
+
+    next(error);
+  }
+}
