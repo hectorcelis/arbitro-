@@ -1,5 +1,6 @@
 // [IA] inicio · ia/2026-12-07_hectorcelis_configuracion-express.md
 import { rutasPartidos } from './rutas/partidos.js';
+import { rutasEquipos } from './rutas/equipos.js';
 import express from 'express';
 import cors from 'cors';
 import { origen } from './config.js';
@@ -11,6 +12,7 @@ app.use(cors({ origin: origen }));
 app.use(express.json());
 app.use('/api/auth', rutasAuth);
 app.use('/api/partidos', rutasPartidos);
+app.use('/api/equipos', rutasEquipos);
 app.get('/api/salud', (req, res) => {
     res.status(200).json({ data: { mensaje: 'Servidor funcionando correctamente' } });
 });
