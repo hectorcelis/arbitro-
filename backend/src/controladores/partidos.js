@@ -189,3 +189,57 @@ export async function crearPartido(req, res) {
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 }
+const camposEditables = ['golesLocal', 'golesVisitante', 'incidencias'];
+
+export async function actualizarPartido(req, res, next) {
+  try {
+    const partido = req.partido;
+    const body = req.body ?? {};
+    const errores = Object.create(null);
+    const cambios = {};
+
+    if (typeof body !== 'object' || Array.isArray(body)) {
+      errores.body = 'Los datos deben ser un objeto.';
+      return res.status(422).json({ error: 'Revisa los datos del partido.', errores });
+    }
+
+    for (const [campo, valor] of Object.entries(body)) {
+      if (!camposEditables.includes(campo)) {
+        errores[campo] = `El campo ${campo} no se puede modificar.`;
+      } else if (campo === 'incidencias') {
+        if (typeof valor !== 'string') {
+          errores.incidencias = 'Las incidencias deben ser texto.';
+        } else {
+          cambios.incidencias = valor.trim() || 'Sin incidencias';
+        }
+      } else if (!Number.isSafeInteger(valor) || valor < 0) {
+        errores[campo] = `${campo} debe ser un entero no negativo.`;
+      } else {
+        cambios[campo] = valor;
+      }
+    }
+
+    if (!camposEditables.some((campo) => Object.hasOwn(body, campo))) {
+      errores.body = 'Debes enviar al menos un campo editable.';
+    }
+
+    if (Object.keys(errores).length > 0) {
+      return res.status(422).json({ error: 'Revisa los datos del partido.', errores });
+    }
+
+    await partido.update(cambios);
+
+    return res.status(200).json({ data: partido });
+  } catch (error) {
+    next(error);
+  }
+}
+export async function eliminarPartido(req, res, next) {
+  try {
+    const partido = req.partido;
+    await partido.destroy();
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
