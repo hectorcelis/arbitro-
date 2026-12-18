@@ -1,4 +1,13 @@
-Promp 1:
+# Cliente HTTP en src/api.js y configuración de Vite
+
+Fecha: 2026-12-18
+Integrante: Daniel Ayala (@daniev29)
+Herramienta y modelo: claude
+Archivos afectados: src/api.js (líneas 1–364), .env.example, .gitignore
+
+## Objetivo
+Conectar la capa de servicios del frontend (`src/api.js`) con la API REST en Node.js/Express usando variables de entorno de Vite, JWT en header `Authorization: Bearer`, manejo de errores HTTP (401, 422, 204 y errores de red) y adaptación del formato plano de Sequelize de `partidos` al formato que consumen las vistas.
+Prompt 1:
 
 let API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 if (API_URL.endsWith('/')) {
