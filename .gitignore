@@ -21,4 +21,9 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
+*.sw? 
+# Variables de entorno y base de datos SQLite
+.env
+.env.*
+!.env.example
+*.sqlite 
