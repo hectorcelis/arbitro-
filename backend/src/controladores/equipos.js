@@ -1,4 +1,5 @@
-import { Equipo } from '../modelos/index.js';
+import { Equipo, Partido } from '../modelos/index.js';
+import { Op } from 'sequelize';
 
 export async function listarEquipos(req, res, next) {
   try {
@@ -123,6 +124,43 @@ export async function actualizarEquipo(req, res, next) {
       });
     }
 
+    next(error);
+  }
+}
+export async function eliminarEquipo(req, res, next) {
+  try {
+    const rawId = req.params.id;
+    const id = Number(rawId);
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
+    }
+
+    const equipo = await Equipo.findByPk(id);
+
+    if (!equipo) {
+      return res.status(404).json({ error: 'Equipo no encontrado' });
+    }
+
+    const partidoAsociado = await Partido.findOne({
+      where: {
+        [Op.or]: [
+          { idEquipoLocal: id },
+          { idEquipoVisitante: id },
+        ],
+      },
+    });
+
+    if (partidoAsociado) {
+      return res.status(409).json({
+        error: 'No se puede eliminar un equipo con partidos asociados',
+      });
+    }
+
+    await equipo.destroy();
+
+    return res.status(204).end();
+  } catch (error) {
     next(error);
   }
 }

@@ -9,3 +9,4 @@ rutasEquipos.get('/', equipos.listarEquipos);
 rutasEquipos.get('/:id', equipos.obtenerEquipo);
 rutasEquipos.post('/', autenticar, soloAdmin, equipos.crearEquipo);
 rutasEquipos.patch('/:id', autenticar, soloAdmin, equipos.actualizarEquipo);
+rutasEquipos.delete('/:id', autenticar, soloAdmin, equipos.eliminarEquipo);
