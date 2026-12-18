@@ -1,3 +1,4 @@
+// [IA] inicio · ia/2026-12-18_daniev29_equipos-api.md
 import { Op, fn, col, where as condicionSql } from 'sequelize';
 import { Equipo, Partido, Usuario } from '../modelos/index.js';
 
@@ -344,3 +345,4 @@ export async function eliminarEquipo(req, res, next) {
     next(error);
   }
 }
+// [IA] fin

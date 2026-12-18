@@ -3,7 +3,7 @@
 Fecha: 2026-12-18
 Integrante: Daniel Ayala (@daniev29)
 Herramienta y modelo: claude
-Archivos afectados: backend/src/controladores/equipos.js (líneas 1–última línea), backend/src/rutas/equipos.js (líneas 1–última línea), backend/src/app.js (líneas agregadas), backend/peticiones.http
+Archivos afectados: backend/src/controladores/equipos.js (líneas 1–348), backend/src/rutas/equipos.js (líneas 1–29), backend/src/app.js (líneas 7 y 15), backend/peticiones.http (líneas 1–135)
 
 ## Objetivo
 Implementar el CRUD de `/api/equipos` con validaciones, búsqueda, ordenamiento, paginación, la ruta anidada `GET /api/equipos/:id/partidos` y el archivo `backend/peticiones.http` para probar la API.
