@@ -1,0 +1,135 @@
+@tokenArbitro = pegar_token_arbitro
+@tokenAdmin = pegar_token_admin
+
+### Ver si el servidor funciona
+GET http://localhost:3000/api/salud
+
+### Crear usuario arbitro de prueba
+POST http://localhost:3000/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Arbitro Prueba",
+  "correo": "arbitro.prueba@actas.test",
+  "contrasena": "Password123"
+}
+
+### Iniciar sesion como arbitro (copiar token arriba)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "arbitro.prueba@actas.test",
+  "contrasena": "Password123"
+}
+
+### Iniciar sesion como admin (usar clave de backend/.env, no subirla)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "admin@actas.test",
+  "contrasena": "clave_admin_del_env"
+}
+
+### Ver usuario actual con token
+GET http://localhost:3000/api/auth/yo
+Authorization: Bearer {{tokenAdmin}}
+
+### Ver usuario actual sin token (debe dar 401)
+GET http://localhost:3000/api/auth/yo
+
+### Ver todos los equipos
+GET http://localhost:3000/api/equipos
+
+### Buscar equipos por nombre
+GET http://localhost:3000/api/equipos?busqueda=a
+
+### Ver equipos ordenados al reves y paginados
+GET http://localhost:3000/api/equipos?orden=nombre_desc&pagina=1&limite=5
+
+### Probar filtros malos (debe dar 422)
+GET http://localhost:3000/api/equipos?orden=invalido&pagina=0&limite=200
+
+### Ver un equipo por id
+GET http://localhost:3000/api/equipos/1
+
+### Probar id con letras (debe dar 400)
+GET http://localhost:3000/api/equipos/abc
+
+### Probar equipo que no existe (debe dar 404)
+GET http://localhost:3000/api/equipos/9999
+
+### Ver partidos de un equipo
+GET http://localhost:3000/api/equipos/1/partidos?pagina=1&limite=10
+
+### Crear equipo sin token (debe dar 401)
+POST http://localhost:3000/api/equipos
+Content-Type: application/json
+
+{
+  "nombre": "Equipo Sin Auth"
+}
+
+### Crear equipo como arbitro (debe dar 403)
+POST http://localhost:3000/api/equipos
+Authorization: Bearer {{tokenArbitro}}
+Content-Type: application/json
+
+{
+  "nombre": "Equipo No Permitido"
+}
+
+### Crear equipo como admin (debe dar 201)
+POST http://localhost:3000/api/equipos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Club Prueba FC"
+}
+
+### Crear equipo repetido (debe dar 409)
+POST http://localhost:3000/api/equipos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "club prueba fc"
+}
+
+### Crear equipo con nombre vacio (debe dar 422)
+POST http://localhost:3000/api/equipos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "   "
+}
+
+### Editar equipo (cambiar el 11 por el id que devolvio crear equipo)
+PATCH http://localhost:3000/api/equipos/11
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Club Prueba Editado"
+}
+
+### Borrar equipo que tiene partidos (debe dar 409)
+DELETE http://localhost:3000/api/equipos/1
+Authorization: Bearer {{tokenAdmin}}
+
+### Borrar equipo creado (cambiar el 11 por el id que devolvio crear equipo, debe dar 204)
+DELETE http://localhost:3000/api/equipos/11
+Authorization: Bearer {{tokenAdmin}}
+
+### Ver todos los partidos
+GET http://localhost:3000/api/partidos
+
+### Ver un partido por id
+GET http://localhost:3000/api/partidos/1
+
+### Cerrar sesion
+POST http://localhost:3000/api/auth/logout
+Authorization: Bearer {{tokenAdmin}}
