@@ -73,12 +73,14 @@ async function configurarEquipos(form) {
         }
         sessionStorage.setItem('Equipo Local', elegidos[0].nombre);
         sessionStorage.setItem('Equipo Visitante', elegidos[1].nombre);
+        sessionStorage.setItem('Id Equipo Local', elegidos[0].id);
+        sessionStorage.setItem('Id Equipo Visitante', elegidos[1].id);
         location.assign('partidos.html');
     });
     async function cargar() {
         boton.disabled = true;
         mensaje(form, 'Cargando equipos…');
-        const res = await obtenerEquipos();
+         const res = await obtenerEquipos({ limite: 100 });
         if (!res.ok) {
             mensaje(form, res.error);
             const reintento = document.createElement('button');

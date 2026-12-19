@@ -22,6 +22,8 @@ export function limpiarSeleccion() {
         localStorage.removeItem(clave);
         sessionStorage.removeItem(clave);
     }
+   sessionStorage.removeItem('Id Equipo Local');
+    sessionStorage.removeItem('Id Equipo Visitante');
 }
 if (document.querySelector('#btn-cerrar-sesion')) window.addEventListener('pageshow', protegerPagina);
 document.querySelector('#btn-cerrar-sesion')?.addEventListener('click', async (evento) => {

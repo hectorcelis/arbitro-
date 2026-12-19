@@ -1,6 +1,6 @@
 // [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro)
 import { guardarPartido } from './api.js';
-import { protegerPagina, usuarioActual, limpiarSeleccion } from './sesion.js';
+import { protegerPagina,limpiarSeleccion } from './sesion.js';
 
 const local = sessionStorage.getItem('Equipo Local');
 const visitante = sessionStorage.getItem('Equipo Visitante');
@@ -32,7 +32,8 @@ function configurarActa() {
             }
         }
         acta = {
-            equipoLocal: local, equipoVisitante: visitante, idArbitro: usuarioActual().id,
+             idEquipoLocal: Number(sessionStorage.getItem('Id Equipo Local')),
+            idEquipoVisitante: Number(sessionStorage.getItem('Id Equipo Visitante')),
             goles: par('goles'), tarjetasAmarillas: par('amarillas'), tarjetasRojas: par('rojas'),
             cambios: { local: { entra: valor('entra-eq1'), sale: valor('sale-eq1') },
                 visitante: { entra: valor('entra-eq2'), sale: valor('sale-eq2') } },
