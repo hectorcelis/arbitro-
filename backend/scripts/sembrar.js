@@ -27,7 +27,7 @@ try {
     throw new Error('Falta ADMIN_PRUEBA_CLAVE en backend/.env');
   }
 
-  await db.sync();
+  await db.sync({ force: true });
 
   // 1. Guardar los árbitros del JSON.
   for (const usuario of usuarios) {

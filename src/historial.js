@@ -195,7 +195,7 @@ async function cargarHistorial() {
     resumen.textContent = '';
     mostrarCargando();
 
-    const respuesta = await obtenerPartidos();
+    const respuesta = await obtenerPartidos({ limite: 100 });
 
     if (!respuesta.ok) {
         mostrarError(respuesta.error);

@@ -99,8 +99,8 @@ async function configurarEquipos(form) {
 async function cargarPanel() {
     const zona = document.querySelector('#resumen-panel');
     zona.textContent = 'Cargando resumen…';
-    const res = await obtenerPartidos();
-    zona.textContent = res.ok ? 'Actas registradas: ' + res.data.length : res.error;
+   const res = await obtenerPartidos({ limite: 1 });
+    zona.textContent = res.ok ? 'Actas registradas: ' + res.meta.total : res.error;
     const boton = document.querySelector('#reintentar-panel');
     boton.hidden = res.ok;
     boton.onclick = cargarPanel;

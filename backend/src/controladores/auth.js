@@ -69,3 +69,48 @@ return res.status(201).json({
     },
   });
 }
+export async function iniciarSesion(req, res) {
+  const { correo, contrasena } = req.body ?? {};
+
+  const errores = {};
+  if (typeof correo !== 'string' || !correo.trim()) {
+    errores.correo = 'Ingresa tu correo.';
+  }
+  if (typeof contrasena !== 'string' || !contrasena) {
+    errores.contrasena = 'Ingresa tu contraseña.';
+  }
+  if (Object.keys(errores).length > 0) {
+    return res.status(422).json({ error: 'Ingresa tu correo y contraseña.', errores });
+  }
+
+  const usuario = await Usuario.scope('conPassword').findOne({
+    where: { correo: correo.trim().toLowerCase() },
+  });
+
+  if (!usuario || !(await bcrypt.compare(contrasena, usuario.hash))) {
+    return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
+  }
+
+  const token = jwt.sign(
+    { id: usuario.id, rol: usuario.rol },
+    secreto,
+    { expiresIn: expiracion }
+  );
+
+  return res.status(200).json({
+    data: {
+      token,
+      usuario: {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        correo: usuario.correo,
+        rol: usuario.rol,
+      },
+    },
+  });
+}
+
+export function obtenerUsuarioActual(req, res) {
+  const { id, nombre, correo, rol } = req.usuario;
+  res.status(200).json({ data: { id, nombre, correo, rol } });
+}

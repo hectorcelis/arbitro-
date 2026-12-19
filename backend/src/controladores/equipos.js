@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { Equipo, Partido, Usuario } from '../modelos/index.js';
+import { db } from '../db.js';
 
 // [IA] inicio · ia/2026-12-18_daniev29_equipos-api.md
 const ORDENES = {
@@ -201,14 +202,14 @@ export async function crearEquipo(req, res, next) {
 
     if (!nombre) {
       return res.status(422).json({
-        error: 'El nombre del equipo es obligatorio'
+        error: 'Revisa los datos del equipo.',
+        errores: { nombre: 'El nombre del equipo es obligatorio' },
       });
     }
 
     const existente = await Equipo.findOne({
-      where: { nombre }
+      where: db.where(db.fn('lower', db.col('nombre')), nombre.toLowerCase()),
     });
-
     if (existente) {
       return res.status(409).json({
         error: 'Ya existe un equipo con ese nombre'
@@ -268,7 +269,9 @@ export async function actualizarEquipo(req, res, next) {
       });
     }
 
-    const existente = await Equipo.findOne({ where: { nombre } });
+    const existente = await Equipo.findOne({
+      where: db.where(db.fn('lower', db.col('nombre')), nombre.toLowerCase()),
+    });
 
     if (existente && existente.id !== id) {
       return res.status(409).json({
