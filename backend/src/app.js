@@ -4,7 +4,7 @@ import { rutasEquipos } from './rutas/equipos.js';
 import express from 'express';
 import cors from 'cors';
 import { origen } from './config.js';
-import { rutasAuth } from './rutas/auth.js';
+import { rutasAuth, rutasCompatibilidad } from './rutas/auth.js';
 
 export const app = express();
 
@@ -13,6 +13,7 @@ app.use(express.json());
 app.use('/api/auth', rutasAuth);
 app.use('/api/partidos', rutasPartidos);
 app.use('/api/equipos', rutasEquipos);
+app.use('/api', rutasCompatibilidad);
 app.get('/api/salud', (req, res) => {
     res.status(200).json({ data: { mensaje: 'Servidor funcionando correctamente' } });
 });
