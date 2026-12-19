@@ -1,4 +1,5 @@
 // [IA] inicio · ia/2026-11-30_hectorcelis_revision-e2.md (cambios señalados en el diff del registro)
+import { cerrarSesion, obtenerToken } from './api.js';
 export function usuarioActual() {
     try {
         const usuario = JSON.parse(localStorage.getItem('usuarioLogueado'));
@@ -9,7 +10,9 @@ export function usuarioActual() {
 }
 
 export function protegerPagina() {
-    if (usuarioActual()) return true;
+    if (usuarioActual() && obtenerToken()) {
+        return true;
+    }
     location.replace('login.html');
     return false;
 }
@@ -20,12 +23,13 @@ export function limpiarSeleccion() {
         sessionStorage.removeItem(clave);
     }
 }
-
 if (document.querySelector('#btn-cerrar-sesion')) window.addEventListener('pageshow', protegerPagina);
-document.querySelector('#btn-cerrar-sesion')?.addEventListener('click', evento => {
+document.querySelector('#btn-cerrar-sesion')?.addEventListener('click', async (evento) => {
     evento.preventDefault();
+    await cerrarSesion();
     localStorage.removeItem('usuarioLogueado');
     limpiarSeleccion();
     location.replace('index.html');
 });
+
 // [IA] fin
