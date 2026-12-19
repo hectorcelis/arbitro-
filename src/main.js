@@ -48,7 +48,7 @@ function configurarCuenta(form, esRegistro) {
         }
         if (!esRegistro) {
             limpiarSeleccion();
-            localStorage.setItem('usuarioLogueado', JSON.stringify(res.data));
+            localStorage.setItem('usuarioLogueado', JSON.stringify(res.data.usuario));
         }
         mensaje(form, esRegistro ? 'Cuenta creada. Ya puedes iniciar sesión.' : 'Sesión iniciada.');
         setTimeout(() => location.assign(esRegistro ? 'login.html' : 'dashboard.html'), 750);
