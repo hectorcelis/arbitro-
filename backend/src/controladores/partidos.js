@@ -294,7 +294,7 @@ export async function actualizarPartido(req, res, next) {
     if (Object.keys(errores).length > 0) {
       return res.status(422).json({ error: 'Revisa los datos del partido.', errores });
     }
-
+    await partido.update(cambios);
     await partido.reload({ include: INCLUIR_RELACIONES });
 
     return res.status(200).json({ data: partido });
