@@ -133,3 +133,43 @@ GET http://localhost:3000/api/partidos/1
 ### Cerrar sesion
 POST http://localhost:3000/api/auth/logout
 Authorization: Bearer {{tokenAdmin}}
+### Partidos filtrados y paginados (200 con meta)
+GET http://localhost:3000/api/partidos?filtro=empate&orden=goles&pagina=1&limite=3
+
+### Parametros invalidos (400)
+GET http://localhost:3000/api/partidos?pagina=0&orden=x
+
+### Crear partido sin token (401)
+POST http://localhost:3000/api/partidos
+Content-Type: application/json
+
+{ "fecha": "2026-12-20", "idEquipoLocal": 1, "idEquipoVisitante": 2 }
+
+### Crear partido con datos invalidos (422)
+POST http://localhost:3000/api/partidos
+Authorization: Bearer {{tokenArbitro}}
+Content-Type: application/json
+
+{ "fecha": "ayer", "idEquipoLocal": 1, "idEquipoVisitante": 1 }
+
+### Crear partido (201, anotar el id)
+POST http://localhost:3000/api/partidos
+Authorization: Bearer {{tokenArbitro}}
+Content-Type: application/json
+
+{ "fecha": "2026-12-20T18:00", "idEquipoLocal": 1, "idEquipoVisitante": 2, "golesLocal": 2 }
+
+### Editar mi partido (cambiar 11 por el id creado, 200)
+PATCH http://localhost:3000/api/partidos/11
+Authorization: Bearer {{tokenArbitro}}
+Content-Type: application/json
+
+{ "golesLocal": 3 }
+
+### Borrar partido ajeno (403)
+DELETE http://localhost:3000/api/partidos/1
+Authorization: Bearer {{tokenArbitro}}
+
+### Borrar mi partido (cambiar 11, 204)
+DELETE http://localhost:3000/api/partidos/11
+Authorization: Bearer {{tokenArbitro}}
