@@ -1,21 +1,89 @@
+import { Op, col, literal, where } from 'sequelize';
 import { Partido, Equipo, Usuario } from '../modelos/index.js';
 
-export async function listarPartidos(req, res) {
+const INCLUIR_RELACIONES = [
+  { model: Usuario, as: 'arbitro', attributes: ['id', 'nombre'] },
+  { model: Equipo, as: 'equipoLocal', attributes: ['id', 'nombre'] },
+  { model: Equipo, as: 'equipoVisitante', attributes: ['id', 'nombre'] },
+];
+
+
+const ORDENES = {
+  recientes: [['fecha', 'DESC'], ['id', 'DESC']],
+  antiguos: [['fecha', 'ASC'], ['id', 'ASC']],
+  goles: [[literal('"Partido"."golesLocal" + "Partido"."golesVisitante"'), 'DESC'], ['fecha', 'DESC'], ['id', 'DESC']],
+};
+
+const FILTROS = {
+  todos: null,
+  rojas: { [Op.or]: [{ rojasLocal: { [Op.gt]: 0 } }, { rojasVisitante: { [Op.gt]: 0 } }] },
+  empate: where(col('Partido.golesLocal'), Op.eq, col('Partido.golesVisitante')),
+};
+
+
+function leerEntero(valor, porDefecto, maximo) {
+  if (valor === undefined || valor === '') return porDefecto;
+  if (typeof valor !== 'string' || !/^\d+$/.test(valor)) return null;
+  const numero = Number(valor);
+  return numero >= 1 && numero <= maximo ? numero : null;
+}
+
+export async function listarPartidos(req, res, next) {
   try {
-    const partidos = await Partido.findAll({
-      include: [
-        { model: Usuario, as: 'arbitro', attributes: ['id', 'nombre'] },
-        { model: Equipo, as: 'equipoLocal', attributes: ['id', 'nombre'] },
-        { model: Equipo, as: 'equipoVisitante', attributes: ['id', 'nombre'] }
-      ]
+    const { busqueda = '', equipo, filtro = 'todos', orden = 'recientes' } = req.query;
+    const errores = {};
+
+    const pagina = leerEntero(req.query.pagina, 1, 1000000);
+    const limite = leerEntero(req.query.limite, 20, 100);
+    const idEquipo = equipo === undefined ? undefined : leerEntero(equipo, undefined, Number.MAX_SAFE_INTEGER);
+
+    if (pagina === null) errores.pagina = 'La página debe ser un entero mayor o igual a 1.';
+    if (limite === null) errores.limite = 'El límite debe ser un entero entre 1 y 100.';
+    if (idEquipo === null) errores.equipo = 'El equipo debe ser un id entero positivo.';
+    if (typeof busqueda !== 'string') errores.busqueda = 'La búsqueda debe ser texto.';
+    if (typeof filtro !== 'string' || !Object.hasOwn(FILTROS, filtro)) errores.filtro = 'Filtro inválido. Usa: todos, rojas o empate.';
+    if (typeof orden !== 'string' || !Object.hasOwn(ORDENES, orden)) errores.orden = 'Orden inválido. Usa: recientes, antiguos o goles.';
+
+    if (Object.keys(errores).length > 0) {
+      return res.status(400).json({ error: 'Revisa los parámetros de consulta.', errores });
+    }
+
+    const condiciones = [];
+    if (busqueda.trim() !== '') {
+      const texto = '%' + busqueda.trim() + '%';
+      condiciones.push({
+        [Op.or]: [
+          { '$equipoLocal.nombre$': { [Op.like]: texto } },
+          { '$equipoVisitante.nombre$': { [Op.like]: texto } },
+        ],
+      });
+    }
+    if (idEquipo !== undefined) {
+      condiciones.push({ [Op.or]: [{ idEquipoLocal: idEquipo }, { idEquipoVisitante: idEquipo }] });
+    }
+    if (FILTROS[filtro]) {
+      condiciones.push(FILTROS[filtro]);
+    }
+
+    const resultado = await Partido.findAndCountAll({
+      where: { [Op.and]: condiciones },
+      include: INCLUIR_RELACIONES,
+      order: ORDENES[orden],
+      limit: limite,
+      offset: (pagina - 1) * limite,
     });
 
-    return res.status(200).json({ data: partidos });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: 'Error al obtener los partidos'
+    return res.status(200).json({
+      data: resultado.rows,
+      meta: {
+        pagina,
+        limite,
+        total: resultado.count,
+        totalPaginas: Math.max(1, Math.ceil(resultado.count / limite)),
+      },
     });
+  } catch (error) {
+    next(error);
   }
 }
 
