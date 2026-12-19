@@ -1,10 +1,10 @@
 // [IA] inicio · ia/2026-12-07_hectorcelis_configuracion-express.md
 import { rutasPartidos } from './rutas/partidos.js';
+import { rutasEquipos } from './rutas/equipos.js';
 import express from 'express';
 import cors from 'cors';
 import { origen } from './config.js';
 import { rutasAuth } from './rutas/auth.js';
-import { rutasEquipos } from './rutas/equipos.js';
 
 export const app = express();
 

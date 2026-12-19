@@ -1,7 +1,7 @@
-// [IA] inicio · ia/2026-12-18_daniev29_equipos-api.md
-import { Op, fn, col, where as condicionSql } from 'sequelize';
+import { Op } from 'sequelize';
 import { Equipo, Partido, Usuario } from '../modelos/index.js';
 
+// [IA] inicio · ia/2026-12-18_daniev29_equipos-api.md
 const ORDENES = {
   nombre_asc: [['nombre', 'ASC'], ['id', 'ASC']],
   nombre_desc: [['nombre', 'DESC'], ['id', 'ASC']],
@@ -74,49 +74,6 @@ function respuestaPaginada(res, resultado, pagina, limite) {
   });
 }
 
-function validarNombre(body, errores) {
-  if (typeof body.nombre !== 'string') {
-    errores.nombre = 'El nombre del equipo debe ser texto.';
-    return '';
-  }
-
-  const nombre = body.nombre.trim();
-  if (nombre.length === 0) {
-    errores.nombre = 'El nombre del equipo es obligatorio.';
-  } else if (nombre.length < 2) {
-    errores.nombre = 'El nombre del equipo debe tener al menos 2 caracteres.';
-  } else if (nombre.length > 100) {
-    errores.nombre = 'El nombre del equipo no puede superar los 100 caracteres.';
-  }
-
-  return nombre;
-}
-
-// Una sola consulta (sin traer todos los equipos). excluirId sirve al editar.
-async function existeNombre(nombre, excluirId) {
-  const condiciones = [condicionSql(fn('lower', col('nombre')), nombre.toLowerCase())];
-  if (excluirId !== undefined) {
-    condiciones.push({ id: { [Op.ne]: excluirId } });
-  }
-  const encontrado = await Equipo.findOne({
-    attributes: ['id'],
-    where: { [Op.and]: condiciones },
-  });
-  return encontrado !== null;
-}
-
-function leerBody(req, res) {
-  const body = req.body;
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    res.status(422).json({
-      error: 'Revisa los datos del equipo.',
-      errores: { body: 'Los datos deben ser un objeto.' },
-    });
-    return null;
-  }
-  return body;
-}
-
 export async function listarEquipos(req, res, next) {
   try {
     const errores = {};
@@ -160,14 +117,19 @@ export async function listarEquipos(req, res, next) {
     next(error);
   }
 }
+// [IA] fin
 
 export async function obtenerEquipo(req, res, next) {
   try {
-    if (!esIdValido(req.params.id)) {
-      return res.status(400).json({ error: 'ID inválido' });
+    const rawId = req.params.id;
+    const id = Number(rawId);
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
     }
 
-    const equipo = await Equipo.findByPk(Number(req.params.id));
+    const equipo = await Equipo.findByPk(id);
+
     if (!equipo) {
       return res.status(404).json({ error: 'Equipo no encontrado' });
     }
@@ -178,6 +140,7 @@ export async function obtenerEquipo(req, res, next) {
   }
 }
 
+// [IA] inicio · ia/2026-12-18_daniev29_equipos-api.md
 // GET /api/equipos/:id/partidos?condicion=local|visitante&pagina=1&limite=20
 export async function listarPartidosDeEquipo(req, res, next) {
   try {
@@ -228,121 +191,145 @@ export async function listarPartidosDeEquipo(req, res, next) {
     next(error);
   }
 }
+// [IA] fin
 
+// [IA] inicio · ia/2026-12-17_vicenteflores1_crear-equipo.md
 export async function crearEquipo(req, res, next) {
   try {
-    const body = leerBody(req, res);
-    if (body === null) {
-      return;
-    }
+    const datos = req.body ?? {};
+    const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
 
-    const errores = {};
-    const nombre = validarNombre(body, errores);
-
-    if (Object.keys(errores).length > 0) {
+    if (!nombre) {
       return res.status(422).json({
-        error: 'Revisa los datos del equipo.',
-        errores: errores,
+        error: 'El nombre del equipo es obligatorio'
       });
     }
 
-    if (await existeNombre(nombre)) {
-      return res.status(409).json({ error: 'Ya existe un equipo con ese nombre.' });
+    const existente = await Equipo.findOne({
+      where: { nombre }
+    });
+
+    if (existente) {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre'
+      });
     }
 
-    const equipo = await Equipo.create({ nombre: nombre });
+    const equipo = await Equipo.create({ nombre });
+
     return res.status(201).json({ data: equipo });
+
   } catch (error) {
     if (error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(409).json({ error: 'Ya existe un equipo con ese nombre.' });
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre'
+      });
     }
+
     next(error);
   }
 }
+// [IA] fin
 
 export async function actualizarEquipo(req, res, next) {
   try {
-    if (!esIdValido(req.params.id)) {
-      return res.status(400).json({ error: 'ID inválido' });
+    const rawId = req.params.id;
+    const id = Number(rawId);
+    const datos = req.body ?? {};
+    const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
     }
-    const id = Number(req.params.id);
 
     const equipo = await Equipo.findByPk(id);
+
     if (!equipo) {
       return res.status(404).json({ error: 'Equipo no encontrado' });
     }
 
-    const body = leerBody(req, res);
-    if (body === null) {
-      return;
-    }
+    const errores = Object.create(null);
+    const camposPermitidos = ['nombre'];
 
-    const errores = {};
-    for (const campo of Object.keys(body)) {
-      if (campo !== 'nombre') {
-        errores[campo] = 'El campo ' + campo + ' no se puede modificar.';
+    for (const campo of Object.keys(datos)) {
+      if (!camposPermitidos.includes(campo)) {
+        errores[campo] = 'Campo no permitido';
       }
     }
 
-    let nombre = '';
-    if (body.nombre === undefined) {
-      errores.nombre = 'Debes enviar el campo nombre.';
-    } else {
-      nombre = validarNombre(body, errores);
+    if (!nombre) {
+      errores.nombre = 'El nombre del equipo es obligatorio';
     }
 
     if (Object.keys(errores).length > 0) {
       return res.status(422).json({
         error: 'Revisa los datos del equipo.',
-        errores: errores,
+        errores,
       });
     }
 
-    if (await existeNombre(nombre, id)) {
-      return res.status(409).json({ error: 'Ya existe un equipo con ese nombre.' });
+    const existente = await Equipo.findOne({ where: { nombre } });
+
+    if (existente && existente.id !== id) {
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre',
+      });
     }
 
-    await equipo.update({ nombre: nombre });
+    await equipo.update({ nombre });
+
     return res.status(200).json({ data: equipo });
   } catch (error) {
     if (error.name === 'SequelizeUniqueConstraintError') {
-      return res.status(409).json({ error: 'Ya existe un equipo con ese nombre.' });
+      return res.status(409).json({
+        error: 'Ya existe un equipo con ese nombre',
+      });
     }
+
     next(error);
   }
 }
 
 export async function eliminarEquipo(req, res, next) {
   try {
-    if (!esIdValido(req.params.id)) {
-      return res.status(400).json({ error: 'ID inválido' });
+    const rawId = req.params.id;
+    const id = Number(rawId);
+
+    if (!/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'ID de equipo inválido' });
     }
-    const id = Number(req.params.id);
 
     const equipo = await Equipo.findByPk(id);
+
     if (!equipo) {
       return res.status(404).json({ error: 'Equipo no encontrado' });
     }
 
-    const partidosAsociados = await Partido.count({
-      where: { [Op.or]: [{ idEquipoLocal: id }, { idEquipoVisitante: id }] },
+    const partidoAsociado = await Partido.findOne({
+      where: {
+        [Op.or]: [
+          { idEquipoLocal: id },
+          { idEquipoVisitante: id },
+        ],
+      },
     });
 
-    if (partidosAsociados > 0) {
+    if (partidoAsociado) {
       return res.status(409).json({
-        error: 'No se puede eliminar el equipo porque tiene partidos registrados.',
+        error: 'No se puede eliminar un equipo con partidos asociados',
       });
     }
 
     await equipo.destroy();
+
     return res.status(204).end();
   } catch (error) {
     if (error.name === 'SequelizeForeignKeyConstraintError') {
       return res.status(409).json({
-        error: 'No se puede eliminar el equipo porque tiene partidos registrados.',
+        error: 'No se puede eliminar un equipo con partidos asociados',
       });
     }
+
     next(error);
   }
 }
-// [IA] fin
